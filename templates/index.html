@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopAI | Online Shopping</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="logo" href="/">🛍️ ShopAI</a>
+
+    <form class="search-form" action="/" method="GET">
+        <input
+            type="search"
+            name="q"
+            placeholder="Search products..."
+            value="{{ search }}"
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart ({{ cart_count }})</a>
+        <a href="/admin">Admin</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div>
+            <span class="eyebrow">SMART SHOPPING EXPERIENCE</span>
+            <h1>Discover products.<br>Shop smarter.</h1>
+            <p>Find everyday essentials, technology, fashion and more.</p>
+            <a class="primary-link" href="#products">Explore Products</a>
+        </div>
+        <div class="hero-art">🛍️</div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="section" id="products">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">OUR COLLECTION</span>
+                <h2>Shop Products</h2>
+            </div>
+            <span class="muted">{{ products|length }} products found</span>
+        </div>
+
+        <div class="categories">
+            <a class="category-link {% if not selected_category %}active{% endif %}" href="/">All</a>
+            {% for category_item in categories %}
+                <a
+                    class="category-link {% if selected_category == category_item.category %}active{% endif %}"
+                    href="/?category={{ category_item.category|urlencode }}"
+                >
+                    {{ category_item.category }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if search %}
+            <p class="muted search-label">
+                Search results for: <strong>{{ search }}</strong>
+                <a href="/">Clear</a>
+            </p>
+        {% endif %}
+
+        <div class="product-grid">
+            {% for product in products %}
+                <article class="product-card">
+                    <div class="product-art">{{ product.emoji }}</div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category }}</span>
+                        <h3>{{ product.name }}</h3>
+                        <p>{{ product.description }}</p>
+                        <div class="product-bottom">
+                            <strong>₹{{ "%.2f"|format(product.price) }}</strong>
+                            <span class="stock">Stock: {{ product.stock }}</span>
+                        </div>
+                        <form method="POST" action="/add-to-cart/{{ product.id }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="add-button" type="submit">＋ Add to Cart</button>
+                        </form>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <div>🔎</div>
+                    <h3>No products found</h3>
+                    <p>Try another search or category.</p>
+                    <a href="/">View all products</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section recommendations">
+        <div class="section-title">
+            <div>
+                <span class="eyebrow">SMART SUGGESTIONS</span>
+                <h2>Recommended for You</h2>
+            </div>
+        </div>
+
+        <p class="muted">
+            Suggestions are based on available products and selected category.
+        </p>
+
+        <div class="recommend-grid">
+            {% for product in recommendations %}
+                <div class="recommend-card">
+                    <span>{{ product.emoji }}</span>
+                    <div>
+                        <strong>{{ product.name }}</strong>
+                        <p>₹{{ "%.2f"|format(product.price) }}</p>
+                    </div>
+                    <form method="POST" action="/add-to-cart/{{ product.id }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" aria-label="Add {{ product.name }}">＋</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="trust-strip">
+        <div>🔒 <strong>Secure Demo</strong><span>Protected checkout forms</span></div>
+        <div>📦 <strong>Stock Tracking</strong><span>Live available quantity</span></div>
+        <div>💡 <strong>Smart Suggestions</strong><span>Rule-based recommendations</span></div>
+    </section>
+
+</main>
+
+<footer>
+    <strong>ShopAI</strong> · AI E-Commerce Demo · INR ₹
+    <p>Demo store only. No real payments are processed.</p>
+</footer>
+
+</body>
+   </html>
+                                                                                          
