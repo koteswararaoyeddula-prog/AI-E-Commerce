@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | ShopAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="logo" href="/">🛍️ ShopAI Admin</a>
+    <nav>
+        <a href="/">Store</a>
+        {% if logged_in %}
+            <form method="POST" action="/admin/logout" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="nav-button" type="submit">Logout</button>
+            </form>
+        {% endif %}
+    </nav>
+</header>
+
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="messages">
+          {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if not logged_in %}
+        <section class="panel admin-login">
+            <span class="eyebrow">STORE MANAGEMENT</span>
+            <h1>Admin Login</h1>
+            <p class="muted">Enter your admin PIN to view store orders.</p>
+
+            <form method="POST" action="/admin" class="checkout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="pin">Admin PIN</label>
+                <input id="pin" name="pin" type="password" required maxlength="100">
+                <button class="add-button" type="submit">Login</button>
+            </form>
+        </section>
+    {% else %}
+
+        <section class="section">
+            <span class="eyebrow">ADMIN CONTROL PANEL</span>
+            <h1>Store Dashboard</h1>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Orders</span>
+                    <strong>{{ stats.orders }}</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Demo Revenue</span>
+                    <strong>₹{{ "%.2f"|format(stats.revenue) }}</strong>
+                </div>
+                <div class="stat-card">
+                    <span>Active Products</span>
+                    <strong>{{ stats.products }}</strong>
+                </div>
+            </div>
+
+            <div class="section-title admin-title">
+                <h2>Recent Orders</h2>
+                <a class="export-link" href="/admin/export">Download Orders CSV</a>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Date (IST)</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>
+                                {{ order.customer_name }}<br>
+                                <span class="muted">{{ order.email }}</span>
+                            </td>
+                            <td>₹{{ "%.2f"|format(order.total) }}</td>
+                            <td>{{ order.created_at }}</td>
+                            <td>{{ order.status }}</td>
+                            <td>
+                                <form method="POST" action="/admin/order-status/{{ order.id }}" class="status-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="status">
+                                        {% for status in ["Placed", "Processing", "Shipped", "Delivered", "Cancelled"] %}
+                                            <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>
+                                                {{ status }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6">No orders yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Product Inventory</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>{{ product.emoji }} {{ product.name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>₹{{ "%.2f"|format(product.price) }}</td>
+                            <td>{{ product.stock }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    {% endif %}
+</main>
+
+<footer>ShopAI · Admin Dashboard</footer>
+</body>
+</html>
