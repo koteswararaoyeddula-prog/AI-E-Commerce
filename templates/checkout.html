@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShopAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="logo" href="/">🛍️ ShopAI</a>
+    <nav><a href="/cart">Back to Cart</a></nav>
+</header>
+
+<main class="container narrow">
+    <section class="section">
+        <span class="eyebrow">ALMOST THERE</span>
+        <h1>Checkout</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="messages">
+              {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="checkout-layout">
+            <form method="POST" action="/checkout" class="checkout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <h2>Customer Details</h2>
+
+                <label for="name">Full Name</label>
+                <input id="name" name="name" type="text" maxlength="100" required>
+
+                <label for="email">Email Address</label>
+                <input id="email" name="email" type="email" maxlength="150" required>
+
+                <label for="phone">Phone Number</label>
+                <input id="phone" name="phone" type="tel" maxlength="20" required>
+
+                <label for="address">Delivery Address</label>
+                <textarea id="address" name="address" maxlength="500" rows="4" required></textarea>
+
+                <button class="add-button" type="submit">Place Demo Order</button>
+                <p class="muted small">
+                    Demo checkout only. No payment will be collected.
+                </p>
+            </form>
+
+            <aside class="order-summary">
+                <h2>Order Summary</h2>
+
+                {% for item in items %}
+                    <div class="summary-row">
+                        <span>{{ item.emoji }} {{ item.name }} × {{ item.quantity }}</span>
+                        <strong>₹{{ "%.2f"|format(item.subtotal) }}</strong>
+                    </div>
+                {% endfor %}
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <strong>₹{{ "%.2f"|format(total) }}</strong>
+                </div>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<footer>ShopAI · Secure Demo Checkout</footer>
+</body>
+</html>
