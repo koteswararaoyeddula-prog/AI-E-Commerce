@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | ShopAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="logo" href="/">🛍️ ShopAI</a>
+    <nav><a href="/">Home</a></nav>
+</header>
+
+<main class="container narrow">
+    <section class="panel confirmation">
+        <div class="success-icon">✓</div>
+        <span class="eyebrow">ORDER SUCCESSFULLY PLACED</span>
+        <h1>Thank You, {{ order.customer_name }}!</h1>
+        <p>Your demo order has been recorded.</p>
+
+        <div class="order-number">
+            Order Number: <strong>#{{ order.id }}</strong>
+        </div>
+
+        <h2>Order Details</h2>
+
+        {% for item in order_items %}
+            <div class="summary-row">
+                <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                <strong>₹{{ "%.2f"|format(item.price * item.quantity) }}</strong>
+            </div>
+        {% endfor %}
+
+        <div class="summary-total">
+            <span>Total</span>
+            <strong>₹{{ "%.2f"|format(order.total) }}</strong>
+        </div>
+
+        <p class="muted">Status: {{ order.status }}</p>
+        <p class="muted">Order Time (IST): {{ order.created_at }}</p>
+
+        <a class="primary-link" href="/">Continue Shopping</a>
+    </section>
+</main>
+
+<footer>ShopAI · Order Confirmation</footer>
+</body>
+</html>
